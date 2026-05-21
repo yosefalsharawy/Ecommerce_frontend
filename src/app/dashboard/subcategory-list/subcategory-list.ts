@@ -104,6 +104,13 @@ export class SubCategoryList implements OnInit {
     this.showModal = false;
   }
 
+  categoryLabel(sub: ISubCategory): string {
+    const c = sub.category;
+    if (typeof c === 'object' && c) return c.name;
+    if (typeof c === 'string' && c) return c;
+    return sub.categoryId || 'N/A';
+  }
+
   submit() {
     if (this.subCategoryForm.invalid) return;
 

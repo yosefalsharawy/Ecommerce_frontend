@@ -41,7 +41,7 @@
           <tr *ngFor="let sub of subCategories">
             <td class="font-bold">{{ sub.name }}</td>
             <td>
-              <span class="category-tag">{{ sub.category?.name || sub.categoryId || 'N/A' }}</span>
+              <span class="category-tag">{{ categoryLabel(sub) }}</span>
             </td>
             <td>
               <code>{{ sub.slug }}</code>
@@ -89,7 +89,7 @@
           <tr *ngFor="let sub of deletedSubCategories">
             <td class="font-bold">{{ sub.name }}</td>
             <td>
-              <span class="category-tag">{{ sub.category?.name || sub.categoryId || 'N/A' }}</span>
+              <span class="category-tag">{{ categoryLabel(sub) }}</span>
             </td>
             <td>
               <code>{{ sub.slug }}</code>
