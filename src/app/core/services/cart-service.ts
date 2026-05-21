@@ -9,7 +9,7 @@ import { BehaviorSubject, tap, of, Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class CartService {
-  constructor(private _http: HttpClient) { }
+  constructor(private _http: HttpClient) {}
 
   private apiURL = environment.apiURL + 'cart';
   private cartData = new BehaviorSubject<ICartRes | null>(null);
@@ -24,11 +24,17 @@ export class CartService {
     if (local) {
       return JSON.parse(local);
     }
-    return { message: 'Guest cart', data: { _id: 'guest', user: 'guest', items: [], totalPrice: 0, createdAt: '', updatedAt: '' } };
+    return {
+      message: 'Guest cart',
+      data: { _id: 'guest', user: 'guest', items: [], totalPrice: 0, createdAt: '', updatedAt: '' },
+    };
   }
 
   private saveLocalCart(cart: ICartRes) {
-    cart.data.totalPrice = cart.data.items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+    cart.data.totalPrice = cart.data.items.reduce(
+      (sum, item) => sum + item.product.price * item.quantity,
+      0,
+    );
     localStorage.setItem('guest_cart', JSON.stringify(cart));
     this.cartData.next(cart);
   }
@@ -46,18 +52,30 @@ export class CartService {
     if (!this.hasToken()) {
       const cart = this.getLocalCart();
       if (typeof productOrId === 'string') {
-        console.error("Guest cart requires full product object");
+        console.error('Guest cart requires full product object');
         return of(cart);
       }
-      const existing = cart.data.items.find(i => i.product._id === productOrId._id);
+
+      if (productOrId.stock <= 0) {
+        alert('This product is out of stock.');
+        return of(cart);
+      }
+
+      const existing = cart.data.items.find((i) => i.product._id === productOrId._id);
+      const newQuantity = (existing?.quantity || 0) + quantity;
+      if (newQuantity > productOrId.stock) {
+        alert(`Cannot add more than ${productOrId.stock} units of this product to the cart.`);
+        return of(cart);
+      }
+
       if (existing) {
-        existing.quantity += quantity;
+        existing.quantity = newQuantity;
       } else {
         cart.data.items.push({
           product: productOrId,
           quantity,
           price: productOrId.price,
-          isPriceChanged: false
+          isPriceChanged: false,
         });
       }
       this.saveLocalCart(cart);
@@ -73,7 +91,7 @@ export class CartService {
   removeItem(productId: string) {
     if (!this.hasToken()) {
       const cart = this.getLocalCart();
-      cart.data.items = cart.data.items.filter(i => i.product._id !== productId);
+      cart.data.items = cart.data.items.filter((i) => i.product._id !== productId);
       this.saveLocalCart(cart);
       return of(cart);
     }
@@ -85,8 +103,17 @@ export class CartService {
   updateQuantity(productId: string, quantity: number) {
     if (!this.hasToken()) {
       const cart = this.getLocalCart();
-      const existing = cart.data.items.find(i => i.product._id === productId);
-      if (existing) {
+      const existing = cart.data.items.find((i) => i.product._id === productId);
+      if (!existing) {
+        return of(cart);
+      }
+      if (quantity > existing.product.stock) {
+        alert(`Cannot set quantity above available stock (${existing.product.stock}).`);
+        return of(cart);
+      }
+      if (quantity < 1) {
+        cart.data.items = cart.data.items.filter((i) => i.product._id !== productId);
+      } else {
         existing.quantity = quantity;
       }
       this.saveLocalCart(cart);
@@ -113,13 +140,16 @@ export class CartService {
     const cart: ICartRes = JSON.parse(local);
     if (cart.data.items.length === 0) return of<ICartRes | null>(null);
 
-    const itemsToMerge = cart.data.items.map(i => ({ productId: i.product._id, quantity: i.quantity }));
+    const itemsToMerge = cart.data.items.map((i) => ({
+      productId: i.product._id,
+      quantity: i.quantity,
+    }));
 
     return this._http.post<ICartRes>(this.apiURL + '/merge', { items: itemsToMerge }).pipe(
       tap((res) => {
         localStorage.removeItem('guest_cart');
         this.cartData.next(res);
-      })
+      }),
     );
   }
 }

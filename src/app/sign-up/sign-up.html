@@ -15,6 +15,13 @@
     <h1 class="form-title">Create your account</h1>
     <p class="form-sub">Fill in the details below to get started</p>
 
+    <!-- API Error Message -->
+    <div class="api-error" *ngIf="errorMessage">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <span>{{ errorMessage }}</span>
+      <button class="api-error-close" (click)="errorMessage = ''" type="button">&times;</button>
+    </div>
+
     <form [formGroup]="signUpForm" (ngSubmit)="onSubmit()">
       <!-- Full Name -->
       <div class="field">
@@ -123,9 +130,9 @@
         id="signup-btn" 
         class="btn-submit" 
         type="submit" 
-        [disabled]="signUpForm.invalid"
+        [disabled]="signUpForm.invalid || isLoading"
       >
-        Create Account
+        {{ isLoading ? 'Creating Account...' : 'Create Account' }}
       </button>
     </form>
 

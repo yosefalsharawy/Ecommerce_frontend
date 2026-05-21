@@ -1,3 +1,5 @@
+import { ISubCategory } from './subCategory.model';
+
 export interface IPopulated {
   _id: string;
   name: string;
@@ -13,7 +15,7 @@ export interface IProduct {
   stock: number;
   slug: string;
   category: IPopulated;
-  subCategory: IPopulated;
+  subCategory: ISubCategory;
   isActive: boolean;
   isDeleted: boolean;
   isSeasonal: boolean;

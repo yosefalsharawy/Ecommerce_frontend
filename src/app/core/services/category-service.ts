@@ -26,4 +26,10 @@ export class CategoryService {
   updateCategory(id: string, name: string) {
     return this._http.put<ICategoryRes>(`${this.apiURL}/${id}`, { name });
   }
+
+  restoreCategory(id: string, name?: string) {
+    const payload: Record<string, any> = { isDeleted: false };
+    if (name) payload['name'] = name;
+    return this._http.patch<ICategoryRes>(`${this.apiURL}/${id}`, payload);
+  }
 }

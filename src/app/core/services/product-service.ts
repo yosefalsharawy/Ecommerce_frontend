@@ -4,7 +4,9 @@ import { environment } from '../../environments/environment';
 import { IProductRes, IProductsRes } from '../models/product.model';
 
 // Generic filter shape used by product API calls
-export type ProductQueryParams = HttpParams | Record<string, string | number | boolean | readonly (string | number | boolean)[]>;
+export type ProductQueryParams =
+  | HttpParams
+  | Record<string, string | number | boolean | readonly (string | number | boolean)[]>;
 
 @Injectable({
   providedIn: 'root',
@@ -35,7 +37,7 @@ export class ProductService {
     return this._http.delete(`${this.apiURL}/${id}`);
   }
 
-  restoreProduct(id: string) {
-    return this._http.patch(`${this.apiURL}/${id}`, { isDeleted: false });
+  restoreProduct(id: string, payload: Record<string, any> = { isDeleted: false }) {
+    return this._http.patch(`${this.apiURL}/${id}`, payload);
   }
 }

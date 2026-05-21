@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { forkJoin, map, of, switchMap } from 'rxjs';
 import { ProductService } from '../../core/services/product-service';
 import { CategoryService } from '../../core/services/category-service';
 import { SubCategoryService } from '../../core/services/sub-category-service';
@@ -78,7 +79,9 @@ export class ProductList implements OnInit {
       }
       this.productForm.patchValue({ subCategory: '' });
       this.filteredSubCategories = categoryId
-        ? this.subCategories.filter((sub) => sub.category?._id === categoryId)
+        ? this.subCategories.filter(
+            (sub) => typeof sub.category === 'object' && sub.category._id === categoryId,
+          )
         : [];
     });
   }
@@ -96,6 +99,21 @@ export class ProductList implements OnInit {
     this.subCategoryService.getAllSubCategories().subscribe((res) => {
       this.subCategories = res.data || [];
     });
+  }
+
+  private getRefId(ref: { _id: string } | string | undefined): string | undefined {
+    if (!ref) {
+      return undefined;
+    }
+    return typeof ref === 'string' ? ref : ref._id;
+  }
+
+  canRestoreProduct(product: IProduct): boolean {
+    const subCategory = product.subCategory;
+    const categoryId =
+      this.getRefId(product.category) ||
+      (typeof subCategory.category === 'string' ? subCategory.category : subCategory.category?._id);
+    return !!categoryId && !!subCategory._id;
   }
 
   loadProducts(page: number = 1) {
@@ -160,7 +178,7 @@ export class ProductList implements OnInit {
       this.productForm.get('subCategory')?.enable();
       // pre-filter subcategories for the existing category
       this.filteredSubCategories = this.subCategories.filter(
-        (sub) => sub.category?._id === product.category._id,
+        (sub) => typeof sub.category === 'object' && sub.category._id === product.category._id,
       );
       this.productForm.patchValue({
         name: product.name,
@@ -243,14 +261,46 @@ export class ProductList implements OnInit {
 
   // --- Restore Handler ---
   onRestoreProduct(id: string) {
-    if (confirm('Restore this product?')) {
-      this.productService.restoreProduct(id).subscribe({
+    const product = this.deletedProducts.find((item) => item._id === id);
+    if (!product) return;
+
+    const subCategory = product.subCategory;
+    const categoryId =
+      this.getRefId(product.category) ||
+      (typeof subCategory.category === 'string' ? subCategory.category : subCategory.category?._id);
+    const subCategoryId = subCategory._id;
+    const subCategoryName = subCategory.name;
+
+    if (!categoryId || !subCategoryId || !subCategoryName) {
+      alert('Cannot restore this product because it is missing category or subcategory metadata.');
+      return;
+    }
+
+    const categoryName = product.category?.name;
+
+    if (!confirm('Restore this product and its category/subcategory?')) {
+      return;
+    }
+
+    forkJoin([
+      this.categoryService.restoreCategory(categoryId, categoryName),
+      this.subCategoryService.restoreSubCategory(subCategoryId, subCategoryName, categoryId),
+    ])
+      .pipe(
+        switchMap(() =>
+          this.productService.restoreProduct(id, {
+            isDeleted: false,
+            category: categoryId,
+            subCategory: subCategoryId,
+          }),
+        ),
+      )
+      .subscribe({
         next: () => {
           this.loadDeletedProducts(this.deletedCurrentPage);
           this.loadProducts(this.currentPage);
         },
         error: (err) => console.error(err),
       });
-    }
   }
 }

@@ -18,6 +18,10 @@ export class SignUp {
     private _authService: AuthService,
     private _router: Router
   ) { }
+
+  errorMessage: string = '';
+  isLoading: boolean = false;
+
   canDeactivate() {
     if (this.signUpForm.dirty) {
       return confirm('Are you sure you want to leave without signup?');
@@ -34,13 +38,32 @@ export class SignUp {
 
   onSubmit() {
     if (this.signUpForm.valid) {
+      this.errorMessage = '';
+      this.isLoading = true;
       this._authService.register(this.signUpForm.value as IRegister).subscribe({
         next: (res) => {
+          this.isLoading = false;
           this.signUpForm.reset();
           this._router.navigate(['/']);
         },
         error: (err) => {
-          console.log(err);
+          this.isLoading = false;
+          const status = err.status;
+          const serverMsg = (err.error?.message || err.error?.errors?.[0]?.msg || '').toLowerCase();
+
+          if (status === 409 || serverMsg.includes('exist') || serverMsg.includes('duplicate') || serverMsg.includes('already')) {
+            this.errorMessage = 'This account already exists. Try signing in instead.';
+          } else if (status === 400 || serverMsg.includes('valid')) {
+            this.errorMessage = 'Please double-check your details and try again.';
+          } else if (status === 429) {
+            this.errorMessage = 'Too many attempts. Please wait a moment and try again.';
+          } else if (status === 0 || status === 503 || status === 504) {
+            this.errorMessage = 'Unable to connect. Please check your internet and try again.';
+          } else if (status >= 500) {
+            this.errorMessage = 'Our servers are having a moment. Please try again shortly.';
+          } else {
+            this.errorMessage = 'Something went wrong. Please try again.';
+          }
         },
       });
     } else {

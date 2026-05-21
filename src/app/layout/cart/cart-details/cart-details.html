@@ -7,7 +7,7 @@
     <span class="badge">{{ cartItem.product.category?.name }}</span>
     <h3>{{ cartItem.product.name }}</h3>
     <p class="unit-price">EGP {{ cartItem.product.price }} per item</p>
-    
+
     <p class="stock-info" [class.low-stock]="cartItem.product.stock < 5">
       Stock: {{ cartItem.product.stock }} available
     </p>
@@ -23,7 +23,14 @@
       <div class="qty-ctrl">
         <button class="qty-btn" (click)="onDecrease()" aria-label="decrease quantity">-</button>
         <input class="qty-num" type="number" [value]="cartItem.quantity" readonly />
-        <button class="qty-btn" (click)="onIncrease()" aria-label="increase quantity">+</button>
+        <button
+          class="qty-btn"
+          (click)="onIncrease()"
+          [disabled]="cartItem.quantity >= cartItem.product.stock"
+          aria-label="increase quantity"
+        >
+          +
+        </button>
       </div>
       <span class="item-total">EGP {{ cartItem.product.price * cartItem.quantity }}</span>
     </div>

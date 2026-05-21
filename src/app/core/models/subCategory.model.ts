@@ -3,7 +3,7 @@ export interface ISubCategory {
   name: string;
   slug: string;
   categoryId: string;
-  category?: { _id: string, name: string, slug: string };
+  category?: string | { _id: string; name: string; slug: string };
   isActive: boolean;
   isDeleted: boolean;
 }

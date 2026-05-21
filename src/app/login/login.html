@@ -13,6 +13,13 @@
     <h1 class="form-title">Welcome back</h1>
     <p class="form-sub">Sign in to continue to your account</p>
 
+    <!-- API Error Message -->
+    <div class="api-error" *ngIf="errorMessage">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <span>{{ errorMessage }}</span>
+      <button class="api-error-close" (click)="errorMessage = ''" type="button">&times;</button>
+    </div>
+
     <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
       <!-- Mobile Input Field -->
       <div class="field">
@@ -55,9 +62,9 @@
         id="signin-btn" 
         class="btn-login" 
         type="submit" 
-        [disabled]="loginForm.invalid"
+        [disabled]="loginForm.invalid || isLoading"
       >
-        Sign in
+        {{ isLoading ? 'Signing in...' : 'Sign in' }}
       </button>
     </form>
 

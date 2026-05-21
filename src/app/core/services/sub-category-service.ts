@@ -11,7 +11,7 @@ export class SubCategoryService {
 
   constructor(private _http: HttpClient) {}
 
-  getAllSubCategories(params: HttpParams | Record<string, string> = {}) {
+  getAllSubCategories(params: HttpParams | Record<string, string | number | boolean> = {}) {
     return this._http.get<ISubCategoriesRes>(this.apiURL, { params });
   }
 
@@ -27,5 +27,12 @@ export class SubCategoryService {
     const payload: { name: string; category?: string } = { name };
     if (category) payload.category = category;
     return this._http.put<ISubCategoryRes>(`${this.apiURL}/${id}`, payload);
+  }
+
+  restoreSubCategory(id: string, name?: string, category?: string) {
+    const payload: Record<string, any> = { isDeleted: false };
+    if (name) payload['name'] = name;
+    if (category) payload['category'] = category;
+    return this._http.patch<ISubCategoryRes>(`${this.apiURL}/${id}`, payload);
   }
 }

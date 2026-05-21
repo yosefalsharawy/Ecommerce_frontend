@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { forkJoin, map, of, switchMap } from 'rxjs';
+import { ProductService } from '../../core/services/product-service';
 import { SubCategoryService } from '../../core/services/sub-category-service';
 import { CategoryService } from '../../core/services/category-service';
 import { ISubCategory } from '../../core/models/subCategory.model';
@@ -14,17 +16,21 @@ import { ICategory } from '../../core/models/category.model';
   styleUrl: './subcategory-list.css',
 })
 export class SubCategoryList implements OnInit {
-  subCategories!: ISubCategory[];
-  categories!: ICategory[];
+  activeTab: 'active' | 'deleted' = 'active';
+  subCategories: ISubCategory[] = [];
+  deletedSubCategories: ISubCategory[] = [];
+  categories: ICategory[] = [];
   showModal = false;
   subCategoryForm: FormGroup;
   editingId: string | null = null;
   isLoading = false;
+  isDeletedLoading = false;
 
   constructor(
     private fb: FormBuilder,
     private subCategoryService: SubCategoryService,
     private categoryService: CategoryService,
+    private productService: ProductService,
   ) {
     this.subCategoryForm = this.fb.group({
       name: ['', Validators.required],
@@ -34,6 +40,7 @@ export class SubCategoryList implements OnInit {
 
   ngOnInit(): void {
     this.loadData();
+    this.loadDeletedSubCategories();
   }
 
   loadData() {
@@ -52,6 +59,26 @@ export class SubCategoryList implements OnInit {
     this.categoryService.getAllCategories().subscribe({
       next: (res) => (this.categories = res.data),
     });
+  }
+
+  loadDeletedSubCategories() {
+    this.isDeletedLoading = true;
+    this.subCategoryService
+      .getAllSubCategories({ isDeleted: 'true', page: '1', limit: '100' })
+      .subscribe({
+        next: (res) => {
+          this.deletedSubCategories = res.data;
+          this.isDeletedLoading = false;
+        },
+        error: (err) => {
+          console.error(err);
+          this.isDeletedLoading = false;
+        },
+      });
+  }
+
+  switchTab(tab: 'active' | 'deleted') {
+    this.activeTab = tab;
   }
 
   openModal(sub?: ISubCategory) {
@@ -96,11 +123,67 @@ export class SubCategoryList implements OnInit {
   }
 
   deleteSubCategory(id: string) {
-    if (confirm('Are you sure you want to delete this subcategory?')) {
-      this.subCategoryService.deleteSubCategory(id).subscribe({
-        next: () => this.loadData(),
+    this.isLoading = true;
+    this.productService.getAllProducts({ subCategory: id, page: 1, limit: 1 }).subscribe({
+      next: (products) => {
+        this.isLoading = false;
+        if ((products?.totalResults || 0) > 0) {
+          alert(
+            'Cannot delete this subcategory because it still contains one or more products. Delete or reassign those products first.',
+          );
+          return;
+        }
+        if (confirm('Are you sure you want to delete this subcategory?')) {
+          this.subCategoryService.deleteSubCategory(id).subscribe({
+            next: () => {
+              this.loadData();
+              this.loadDeletedSubCategories();
+            },
+            error: (err) => console.error(err),
+          });
+        }
+      },
+      error: (err) => {
+        this.isLoading = false;
+        console.error(err);
+        alert('Unable to verify subcategory dependencies before deletion. Please try again later.');
+      },
+    });
+  }
+
+  onRestoreSubCategory(id: string) {
+    const subCategory = this.deletedSubCategories.find((item) => item._id === id);
+    if (!subCategory) return;
+
+    const category = subCategory.category;
+    const categoryId =
+      subCategory.categoryId || (typeof category === 'string' ? category : category?._id);
+    const categoryName = typeof category === 'object' ? category?.name : undefined;
+
+    if (!categoryId) {
+      alert('Cannot restore this subcategory because it is missing its parent category.');
+      return;
+    }
+
+    const categoryName$ = of(categoryName);
+
+    if (!confirm('Restore this subcategory and its parent category if needed?')) {
+      return;
+    }
+
+    categoryName$
+      .pipe(
+        switchMap((resolvedName) => this.categoryService.restoreCategory(categoryId, resolvedName)),
+        switchMap(() =>
+          this.subCategoryService.restoreSubCategory(id, subCategory.name, categoryId),
+        ),
+      )
+      .subscribe({
+        next: () => {
+          this.loadData();
+          this.loadDeletedSubCategories();
+        },
         error: (err) => console.error(err),
       });
-    }
   }
 }

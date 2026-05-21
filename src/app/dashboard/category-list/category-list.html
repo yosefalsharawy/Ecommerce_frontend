@@ -10,46 +10,118 @@
   </div>
 
   <div class="table-card">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Slug</th>
-          <th>Status</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let cat of categories">
-          <td class="font-bold">{{ cat.name }}</td>
-          <td><code>{{ cat.slug }}</code></td>
-          <td>
-            <span class="status-badge" [class.active]="cat.isActive">
-              {{ cat.isActive ? 'Active' : 'Inactive' }}
-            </span>
-          </td>
-          <td>
-            <div class="action-btns">
-              <button class="btn-icon edit" (click)="openModal(cat)" title="Edit Category">
-                <i class="bi bi-pencil-square"></i>
-              </button>
-              <button class="btn-icon delete" (click)="deleteCategory(cat._id)" title="Delete Category">
-                <i class="bi bi-trash"></i>
-              </button>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div *ngIf="categories.length === 0 && !isLoading" class="empty-state">
-      <i class="bi bi-category-2"></i>
-      <h3>No Categories Found</h3>
-      <p>Start by adding a new category to organize your products.</p>
+    <div class="tab-controls">
+      <button
+        class="tab-button"
+        [class.active]="activeTab === 'active'"
+        (click)="switchTab('active')"
+      >
+        Active Categories
+      </button>
+      <button
+        class="tab-button"
+        [class.active]="activeTab === 'deleted'"
+        (click)="switchTab('deleted')"
+      >
+        Deleted Categories
+      </button>
     </div>
 
-    <div *ngIf="isLoading" class="loader-container">
-      <div class="loader"></div>
+    <div *ngIf="activeTab === 'active'">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Slug</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let cat of categories">
+            <td class="font-bold">{{ cat.name }}</td>
+            <td>
+              <code>{{ cat.slug }}</code>
+            </td>
+            <td>
+              <span class="status-badge" [class.active]="cat.isActive">
+                {{ cat.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td>
+              <div class="action-btns">
+                <button class="btn-icon edit" (click)="openModal(cat)" title="Edit Category">
+                  <i class="bi bi-pencil-square"></i>
+                </button>
+                <button
+                  class="btn-icon delete"
+                  (click)="deleteCategory(cat._id)"
+                  title="Delete Category"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div *ngIf="categories.length === 0 && !isLoading" class="empty-state">
+        <i class="bi bi-category-2"></i>
+        <h3>No Categories Found</h3>
+        <p>Start by adding a new category to organize your products.</p>
+      </div>
+
+      <div *ngIf="isLoading" class="loader-container">
+        <div class="loader"></div>
+      </div>
+    </div>
+
+    <div *ngIf="activeTab === 'deleted'">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Slug</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let cat of deletedCategories">
+            <td class="font-bold">{{ cat.name }}</td>
+            <td>
+              <code>{{ cat.slug }}</code>
+            </td>
+            <td>
+              <span class="status-badge" [class.active]="cat.isActive">
+                {{ cat.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td>
+              <div class="action-btns">
+                <button
+                  class="btn-icon restore"
+                  (click)="onRestoreCategory(cat._id)"
+                  title="Restore Category"
+                >
+                  <i class="bi bi-arrow-counterclockwise"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div *ngIf="deletedCategories.length === 0 && !isDeletedLoading" class="empty-state">
+        <i class="bi bi-trash3"></i>
+        <h3>No Deleted Categories</h3>
+        <p>Deleted categories will appear here and can be restored.</p>
+      </div>
+
+      <div *ngIf="isDeletedLoading" class="loader-container">
+        <div class="loader"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -64,7 +136,12 @@
     <form [formGroup]="categoryForm" (ngSubmit)="submit()" class="modal-body">
       <div class="form-group">
         <label>Category Name</label>
-        <input type="text" formControlName="name" class="form-control" placeholder="e.g. Electronics, Fashion...">
+        <input
+          type="text"
+          formControlName="name"
+          class="form-control"
+          placeholder="e.g. Electronics, Fashion..."
+        />
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-outline" (click)="closeModal()">Cancel</button>

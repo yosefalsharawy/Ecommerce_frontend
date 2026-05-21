@@ -1,6 +1,6 @@
 <div class="product-card" [class.deleted-card]="isDeleted">
   <div class="product-image-wrapper">
-    <img [src]="staticURL + product.imgURL" [alt]="product.name" class="product-image">
+    <img [src]="staticURL + product.imgURL" [alt]="product.name" class="product-image" />
     <div class="stock-badge" [class.out-of-stock]="product.stock === 0">
       {{ product.stock > 0 ? 'In Stock: ' + product.stock : 'Out of Stock' }}
     </div>
@@ -17,7 +17,7 @@
     </div>
     <h3 class="product-title">{{ product.name }}</h3>
     <p class="product-price">{{ product.price | currency }}</p>
-    
+
     <div class="action-buttons" *ngIf="!isDeleted">
       <button class="btn btn-outline-primary" (click)="onEdit()">
         <i class="bi bi-pencil-square"></i> Edit
@@ -28,7 +28,7 @@
     </div>
 
     <div class="action-buttons" *ngIf="isDeleted">
-      <button class="btn btn-restore" (click)="onRestore()">
+      <button class="btn btn-restore" (click)="onRestore()" [disabled]="restoreDisabled">
         <i class="bi bi-arrow-counterclockwise"></i> Restore Product
       </button>
     </div>

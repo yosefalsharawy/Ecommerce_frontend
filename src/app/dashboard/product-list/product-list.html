@@ -11,23 +11,19 @@
 
   <!-- Tab Bar -->
   <div class="tabs-container">
-    <button
-      class="tab-btn"
-      [class.active]="activeTab === 'active'"
-      (click)="switchTab('active')"
-    >
+    <button class="tab-btn" [class.active]="activeTab === 'active'" (click)="switchTab('active')">
       <i class="bi bi-box-seam"></i>
       Active Products
-      <span class="tab-count" *ngIf="paginationData.totalResults">{{ paginationData.totalResults }}</span>
+      <span class="tab-count" *ngIf="paginationData.totalResults">{{
+        paginationData.totalResults
+      }}</span>
     </button>
-    <button
-      class="tab-btn"
-      [class.active]="activeTab === 'deleted'"
-      (click)="switchTab('deleted')"
-    >
+    <button class="tab-btn" [class.active]="activeTab === 'deleted'" (click)="switchTab('deleted')">
       <i class="bi bi-trash3"></i>
       Deleted
-      <span class="tab-count deleted-count" *ngIf="deletedPaginationData.totalResults">{{ deletedPaginationData.totalResults }}</span>
+      <span class="tab-count deleted-count" *ngIf="deletedPaginationData.totalResults">{{
+        deletedPaginationData.totalResults
+      }}</span>
     </button>
   </div>
 
@@ -96,6 +92,7 @@
         *ngFor="let product of deletedProducts"
         [product]="product"
         [isDeleted]="true"
+        [restoreDisabled]="!canRestoreProduct(product)"
         (restore)="onRestoreProduct($event)"
       >
       </app-product-details>

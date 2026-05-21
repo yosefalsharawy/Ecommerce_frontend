@@ -13,6 +13,7 @@ import { environment } from '../../../environments/environment';
 export class ProductDetails {
   @Input() product!: IProduct;
   @Input() isDeleted = false;
+  @Input() restoreDisabled = false;
   @Output() edit = new EventEmitter<IProduct>();
   @Output() delete = new EventEmitter<string>();
   @Output() restore = new EventEmitter<string>();
