@@ -28,8 +28,10 @@ export class CategoryService {
   }
 
   restoreCategory(id: string, name?: string) {
-    const payload: Record<string, any> = { isDeleted: false };
-    if (name) payload['name'] = name;
+    const payload: { isDeleted: boolean; name?: string } = {
+      isDeleted: false,
+      ...(name && { name }),
+    };
     return this._http.patch<ICategoryRes>(`${this.apiURL}/${id}`, payload);
   }
 }

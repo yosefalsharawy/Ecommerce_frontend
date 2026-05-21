@@ -30,9 +30,11 @@ export class SubCategoryService {
   }
 
   restoreSubCategory(id: string, name?: string, category?: string) {
-    const payload: Record<string, any> = { isDeleted: false };
-    if (name) payload['name'] = name;
-    if (category) payload['category'] = category;
+    const payload: { isDeleted: boolean; name?: string; category?: string } = {
+      isDeleted: false,
+      ...(name && { name }),
+      ...(category && { category }),
+    };
     return this._http.patch<ISubCategoryRes>(`${this.apiURL}/${id}`, payload);
   }
 }

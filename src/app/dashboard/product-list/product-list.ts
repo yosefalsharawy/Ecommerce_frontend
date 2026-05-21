@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 import { forkJoin, map, of, switchMap } from 'rxjs';
 import { ProductService } from '../../core/services/product-service';
 import { CategoryService } from '../../core/services/category-service';
@@ -300,7 +301,7 @@ export class ProductList implements OnInit {
           this.loadDeletedProducts(this.deletedCurrentPage);
           this.loadProducts(this.currentPage);
         },
-        error: (err) => console.error(err),
+        error: (err: HttpErrorResponse) => console.error(err),
       });
   }
 }

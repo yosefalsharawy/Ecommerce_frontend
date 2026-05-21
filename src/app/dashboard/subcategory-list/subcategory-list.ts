@@ -2,11 +2,13 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin, map, of, switchMap } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ProductService } from '../../core/services/product-service';
 import { SubCategoryService } from '../../core/services/sub-category-service';
 import { CategoryService } from '../../core/services/category-service';
-import { ISubCategory } from '../../core/models/subCategory.model';
-import { ICategory } from '../../core/models/category.model';
+import { ISubCategory, ISubCategoriesRes } from '../../core/models/subCategory.model';
+import { ICategory, ICategoriesRes } from '../../core/models/category.model';
+import { IProductsRes } from '../../core/models/product.model';
 
 @Component({
   selector: 'app-subcategory-list',
@@ -46,31 +48,31 @@ export class SubCategoryList implements OnInit {
   loadData() {
     this.isLoading = true;
     this.subCategoryService.getAllSubCategories().subscribe({
-      next: (res) => {
+      next: (res: ISubCategoriesRes) => {
         this.subCategories = res.data;
         this.isLoading = false;
       },
-      error: (err) => {
+      error: (err: HttpErrorResponse) => {
         console.error(err);
         this.isLoading = false;
       },
     });
 
     this.categoryService.getAllCategories().subscribe({
-      next: (res) => (this.categories = res.data),
+      next: (res: ICategoriesRes) => (this.categories = res.data),
     });
   }
 
   loadDeletedSubCategories() {
     this.isDeletedLoading = true;
     this.subCategoryService
-      .getAllSubCategories({ isDeleted: 'true', page: '1', limit: '100' })
+      .getAllSubCategories({ isDeleted: 'true', page: 1, limit: 100 })
       .subscribe({
-        next: (res) => {
+        next: (res: ISubCategoriesRes) => {
           this.deletedSubCategories = res.data;
           this.isDeletedLoading = false;
         },
-        error: (err) => {
+        error: (err: HttpErrorResponse) => {
           console.error(err);
           this.isDeletedLoading = false;
         },
@@ -86,7 +88,10 @@ export class SubCategoryList implements OnInit {
       this.editingId = sub._id;
       this.subCategoryForm.patchValue({
         name: sub.name,
-        category: sub.category?._id || sub.categoryId || '',
+        category:
+          (typeof sub.category === 'object' ? sub.category?._id : sub.category) ||
+          sub.categoryId ||
+          '',
       });
     } else {
       this.editingId = null;
@@ -125,7 +130,7 @@ export class SubCategoryList implements OnInit {
   deleteSubCategory(id: string) {
     this.isLoading = true;
     this.productService.getAllProducts({ subCategory: id, page: 1, limit: 1 }).subscribe({
-      next: (products) => {
+      next: (products: IProductsRes) => {
         this.isLoading = false;
         if ((products?.totalResults || 0) > 0) {
           alert(
@@ -139,11 +144,11 @@ export class SubCategoryList implements OnInit {
               this.loadData();
               this.loadDeletedSubCategories();
             },
-            error: (err) => console.error(err),
+            error: (err: HttpErrorResponse) => console.error(err),
           });
         }
       },
-      error: (err) => {
+      error: (err: HttpErrorResponse) => {
         this.isLoading = false;
         console.error(err);
         alert('Unable to verify subcategory dependencies before deletion. Please try again later.');

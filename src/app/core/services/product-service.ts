@@ -37,7 +37,10 @@ export class ProductService {
     return this._http.delete(`${this.apiURL}/${id}`);
   }
 
-  restoreProduct(id: string, payload: Record<string, any> = { isDeleted: false }) {
-    return this._http.patch(`${this.apiURL}/${id}`, payload);
+  restoreProduct(
+    id: string,
+    payload: { isDeleted: boolean; category?: string; subCategory?: string } = { isDeleted: false },
+  ) {
+    return this._http.patch<IProductRes>(`${this.apiURL}/${id}`, payload);
   }
 }
