@@ -1,0 +1,109 @@
+<div class="orders-container">
+  <div class="section-header">
+    <h1>Order Management</h1>
+    <p>Monitor and update order statuses across the system.</p>
+  </div>
+
+  @if (orders$ | async; as orders) {
+    @if (orders && orders.length > 0) {
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Refund</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (order of orders; track order._id) {
+                <tr>
+                  <td class="order-id">#{{ order._id | slice: -6 | uppercase }}</td>
+                  <td class="customer-info">
+                    <span class="name">{{ getUserName(order.user) }}</span>
+                    <span class="email">{{ getUserEmail(order.user) }}</span>
+                  </td>
+                  <td>{{ order.createdAt | date: 'shortDate' }}</td>
+                  <td class="price">EGP {{ order.totalPrice }}</td>
+                  <td>
+                    <span class="status-badge badge-{{ order.status }}">
+                      {{ order.status }}
+                    </span>
+                  </td>
+                  <td>
+                    @if (order.refund?.status !== 'none') {
+                      <span class="refund-badge badge-{{ order.refund?.status }}">
+                        {{ order.refund?.status }}
+                      </span>
+                    } @else {
+                      <span class="text-muted">-</span>
+                    }
+                  </td>
+                  <td class="actions">
+                    <div class="status-update">
+                      <select
+                        class="status-select"
+                        [value]="pendingStatus[order._id] ?? order.status"
+                        (change)="onStatusChange(order._id, $event)"
+                      >
+                        <option value="" disabled>Update Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="preparing">Preparing</option>
+                        <option value="shipped">Shipped</option>
+                        <option value="received">Received</option>
+                        <option value="cancelledByAdmin">Cancel (Admin)</option>
+                        <option value="refused">Refuse</option>
+                      </select>
+                      <button
+                        class="btn-confirm"
+                        (click)="confirmStatus(order._id)"
+                        [disabled]="!isStatusChanged(order)"
+                        title="Confirm status change"
+                      >
+                        Confirm
+                      </button>
+                    </div>
+
+                    @if (order.refund?.status === 'pending') {
+                      <div class="refund-actions">
+                        <button
+                          class="btn-icon approve"
+                          (click)="updateRefund(order._id, 'approved')"
+                          title="Approve Refund"
+                        >
+                          <i class="bi bi-check-lg"></i>
+                        </button>
+                        <button
+                          class="btn-icon reject"
+                          (click)="updateRefund(order._id, 'refused')"
+                          title="Reject Refund"
+                        >
+                          <i class="bi bi-x-lg"></i>
+                        </button>
+                      </div>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <i class="bi bi-box-seam"></i>
+        <h3>No orders found</h3>
+        <p>There are currently no orders in the system.</p>
+      </div>
+    }
+  } @else {
+    <div class="loader-container">
+      <div class="loader"></div>
+    </div>
+  }
+</div>

@@ -1,0 +1,21 @@
+<header class="dash-header">
+  <div class="header-left">
+    <!-- Optional mobile menu toggle -->
+    <button class="mobile-menu-btn">
+      <i class="bi bi-list" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div class="user-profile">
+    <div class="avatar">
+      {{ user?.name ? (user!.name.charAt(0) | uppercase) : 'A' }}
+    </div>
+    <div class="user-info">
+      <span class="user-name">{{ user?.name || 'Admin' }}</span>
+      <span class="user-role">{{ user?.role || 'Administrator' }}</span>
+    </div>
+    <button class="logout-btn" (click)="logout()" title="Logout">
+      <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+    </button>
+  </div>
+</header>

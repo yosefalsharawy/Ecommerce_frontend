@@ -1,0 +1,118 @@
+<div class="users-container">
+  <div class="header-section">
+    <div>
+      <h1>Customer Management</h1>
+      <p>Manage and monitor your registered users and their activities.</p>
+    </div>
+    <div class="stats-mini">
+      <div class="stat-item">
+        <span class="label">Total Customers</span>
+        <span class="value">{{ paginationData.totalResults || 0 }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <h3>All Customers</h3>
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input
+          type="text"
+          placeholder="Search customers..."
+          [(ngModel)]="searchQuery"
+          (ngModelChange)="onSearch($event)"
+        />
+      </div>
+    </div>
+
+    <table class="users-table">
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Contact Info</th>
+          <th>Join Date</th>
+          <th>Role</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of users">
+          <td class="user-cell">
+            <div class="avatar" [style.background-color]="getAvatarColor(user.name)">
+              {{ user.name.charAt(0) | uppercase }}
+            </div>
+            <div class="user-meta">
+              <span class="user-name">{{ user.name }}</span>
+              <span class="user-id">#{{ user._id | slice: -6 | uppercase }}</span>
+            </div>
+          </td>
+          <td class="contact-cell">
+            <div class="email"><i class="bi bi-envelope"></i> {{ user.email }}</div>
+            <div class="phone"><i class="bi bi-telephone"></i> {{ user.mobile }}</div>
+          </td>
+          <td class="date-cell">
+            {{ user.createdAt | date: 'mediumDate' }}
+          </td>
+          <td>
+            <span class="role-badge" [class.admin]="user.role === 'admin'">
+              {{ user.role }}
+            </span>
+          </td>
+          <td>
+            <span class="status-badge" [class.active]="user.isActive">
+              {{ user.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div *ngIf="users.length === 0 && !isLoading" class="empty-state">
+      <i class="bi bi-people"></i>
+      <h3>No customers found</h3>
+      <p>
+        @if (searchQuery) {
+          No results for "{{ searchQuery }}". Try a different search.
+        } @else {
+          There are no registered users in the database yet.
+        }
+      </p>
+    </div>
+
+    <div *ngIf="isLoading" class="loader-container">
+      <div class="loader"></div>
+    </div>
+
+    <div *ngIf="errorMsg" class="error-banner">
+      <i class="bi bi-exclamation-triangle"></i>
+      {{ errorMsg }}
+    </div>
+
+    <div
+      class="pagination-section"
+      *ngIf="paginationData.totalPages && paginationData.totalPages > 1"
+    >
+      <div class="pagination-info">
+        Showing page {{ paginationData.page }} of {{ paginationData.totalPages }} (Total
+        {{ paginationData.totalResults }} users)
+      </div>
+      <div class="pagination-controls">
+        <button
+          class="page-nav"
+          [disabled]="paginationData.page === 1"
+          (click)="onPageChange(paginationData.page! - 1)"
+        >
+          <i class="bi bi-chevron-left"></i> Previous
+        </button>
+        <button
+          class="page-nav"
+          [disabled]="paginationData.page === paginationData.totalPages"
+          (click)="onPageChange(paginationData.page! + 1)"
+        >
+          Next <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

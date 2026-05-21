@@ -1,0 +1,130 @@
+<div class="testimonial-container">
+  <div class="header-section">
+    <div>
+      <h1>Testimonials Management</h1>
+      <p>Review and approve customer feedback to display on the home page.</p>
+    </div>
+    <button
+      class="btn btn-mark-all"
+      *ngIf="activeTab === 'new' && newTestimonials.length > 0"
+      (click)="markAllAsSeen()"
+    >
+      <i class="bi bi-check2-all"></i> Mark All as Seen
+    </button>
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="tabs-container">
+    <button
+      class="tab-btn"
+      [class.active]="activeTab === 'new'"
+      (click)="switchTab('new')"
+    >
+      <i class="bi bi-envelope"></i>
+      New
+      <span class="tab-count new-count" *ngIf="newTestimonials.length">{{ newTestimonials.length }}</span>
+    </button>
+    <button
+      class="tab-btn"
+      [class.active]="activeTab === 'seen'"
+      (click)="switchTab('seen')"
+    >
+      <i class="bi bi-envelope-open"></i>
+      Seen
+      <span class="tab-count" *ngIf="seenTestimonials.length">{{ seenTestimonials.length }}</span>
+    </button>
+    <button
+      class="tab-btn"
+      [class.active]="activeTab === 'all'"
+      (click)="switchTab('all')"
+    >
+      <i class="bi bi-collection"></i>
+      All
+      <span class="tab-count" *ngIf="testimonials.length">{{ testimonials.length }}</span>
+    </button>
+  </div>
+
+  <!-- Tab Content -->
+  <div class="tab-content">
+    <!-- Info banner for seen tab -->
+    <div class="tab-info-banner" *ngIf="activeTab === 'seen'">
+      <i class="bi bi-info-circle"></i>
+      <span>These testimonials have been viewed. You can still approve or reject pending ones.</span>
+    </div>
+
+    <div class="testimonials-grid">
+      <div
+        class="testimonial-card"
+        *ngFor="let item of currentList"
+        [class.pending]="item.status === 'pending'"
+        [class.unseen-card]="!isSeen(item._id)"
+      >
+        <!-- New indicator dot -->
+        <div class="new-indicator" *ngIf="!isSeen(item._id)">
+          <span class="pulse-dot"></span>
+          <span class="new-label">NEW</span>
+        </div>
+
+        <div class="card-header">
+          <div class="user-info">
+            <div class="avatar">{{ item.user.name.charAt(0) | uppercase }}</div>
+            <div>
+              <h4>{{ item.user.name }}</h4>
+              <span class="date">{{ item.createdAt | date:'mediumDate' }}</span>
+            </div>
+          </div>
+          <div class="status-badge" [class]="item.status">
+            {{ item.status }}
+          </div>
+        </div>
+
+        <div class="rating">
+          <i class="bi bi-star-fill" *ngFor="let s of getStars(item.stars)"></i>
+          <i class="bi bi-star" *ngFor="let s of getStars(5 - item.stars)"></i>
+        </div>
+
+        <p class="comment">"{{ item.comment }}"</p>
+
+        <div class="card-actions">
+          <!-- Approve / Reject for pending items -->
+          <div class="actions" *ngIf="item.status === 'pending'">
+            <button class="btn btn-approve" (click)="updateStatus(item._id, 'approved')">
+              <i class="bi bi-check-lg"></i> Approve
+            </button>
+            <button class="btn btn-reject" (click)="updateStatus(item._id, 'refused')">
+              <i class="bi bi-x-lg"></i> Reject
+            </button>
+          </div>
+          <!-- Mark as Seen for unseen items -->
+          <button
+            class="btn btn-seen"
+            *ngIf="!isSeen(item._id)"
+            (click)="markAsSeen(item._id)"
+          >
+            <i class="bi bi-eye"></i> Mark as Seen
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div *ngIf="currentList.length === 0 && !isLoading" class="empty-state">
+        <i class="bi" [ngClass]="{
+          'bi-envelope-open': activeTab === 'new',
+          'bi-eye': activeTab === 'seen',
+          'bi-chat-left-text': activeTab === 'all'
+        }"></i>
+        <h3 *ngIf="activeTab === 'new'">No New Testimonials</h3>
+        <h3 *ngIf="activeTab === 'seen'">No Seen Testimonials</h3>
+        <h3 *ngIf="activeTab === 'all'">No Testimonials Found</h3>
+        <p *ngIf="activeTab === 'new'">All testimonials have been reviewed. Great job!</p>
+        <p *ngIf="activeTab === 'seen'">Mark testimonials as seen to move them here.</p>
+        <p *ngIf="activeTab === 'all'">Customer feedback will appear here once submitted.</p>
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="isLoading" class="loader-container">
+        <div class="loader"></div>
+      </div>
+    </div>
+  </div>
+</div>

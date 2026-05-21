@@ -1,0 +1,49 @@
+<div class="settings-container">
+  <div class="header-section">
+    <h1>Account Settings</h1>
+    <p>Manage your profile information and security preferences.</p>
+  </div>
+
+  <div class="settings-grid">
+    <!-- Profile Info -->
+    <div class="settings-card">
+      <div class="card-header">
+        <i class="bi bi-person-badge"></i>
+        <h3>Profile Information</h3>
+      </div>
+      <div class="card-body">
+        <div class="profile-preview">
+          <div class="avatar-large">
+            {{ user?.name ? (user!.name.charAt(0) | uppercase) : 'A' }}
+          </div>
+          <div class="preview-info">
+            <h4>{{ user?.name }}</h4>
+            <span>{{ user?.role }} Account</span>
+          </div>
+        </div>
+
+        <div class="info-group">
+          <label>Full Name</label>
+          <div class="info-value">{{ user?.name }}</div>
+        </div>
+        <div class="info-group">
+          <label>Email Address</label>
+          <div class="info-value">{{ user?.email }}</div>
+        </div>
+        <div class="info-group">
+          <label>Mobile Number</label>
+          <div class="info-value">{{ user?.mobile }}</div>
+        </div>
+        <div class="info-group">
+          <label>Account Role</label>
+          <div class="info-value capitalize">{{ user?.role }}</div>
+        </div>
+        
+        <div class="info-banner">
+          <i class="bi bi-info-circle"></i>
+          <p>Profile editing is handled by the main administrator. Contact support for changes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

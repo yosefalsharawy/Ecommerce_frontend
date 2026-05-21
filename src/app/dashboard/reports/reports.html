@@ -1,0 +1,104 @@
+<div class="overview-container">
+  <div class="header-section">
+    <h1>Dashboard Overview</h1>
+    <p>Welcome back! Here's your store's latest report summary.</p>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Loading overview data...</p>
+  </div>
+
+  <!-- Error State -->
+  <div class="error-state" *ngIf="errorMsg && !isLoading">
+    <div class="error-icon">
+      <i class="ti ti-alert-circle"></i>
+    </div>
+    <p>{{ errorMsg }}</p>
+    <button class="retry-btn" (click)="loadReport()">Try Again</button>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="stats-grid" *ngIf="!isLoading && !errorMsg && statCards.length > 0">
+    <div class="stat-card" *ngFor="let stat of statCards">
+      <div class="icon-wrapper" [ngClass]="stat.colorClass">
+        <i class="ti" [ngClass]="stat.icon"></i>
+      </div>
+      <div class="stat-content">
+        <h3>{{ stat.label }}</h3>
+        <!-- Check if value is a number and seems like a currency/large number -->
+        <p class="stat-value" *ngIf="stat.label.toLowerCase().includes('revenue') || stat.label.toLowerCase().includes('sales'); else rawValue">
+          {{ stat.value | currency }}
+        </p>
+        <ng-template #rawValue>
+          <p class="stat-value">{{ stat.value | number }}</p>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Tables Section -->
+  <div class="tables-section" *ngIf="!isLoading && !errorMsg && reportData">
+    
+    <!-- Top Products Table -->
+    <div class="table-card" *ngIf="reportData.topProducts && reportData.topProducts.length > 0">
+      <div class="table-header">
+        <h2>Top Selling Products</h2>
+      </div>
+      <div class="table-container">
+        <table class="modern-table">
+          <thead>
+            <tr>
+              <th>Product Name</th>
+              <th>Quantity Sold</th>
+              <th>Revenue Generated</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let product of reportData.topProducts">
+              <td class="font-medium">{{ product.title }}</td>
+              <td>{{ product.quantitySold }}</td>
+              <td class="text-success font-bold">{{ product.revenue | currency }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Top Clients Table -->
+    <div class="table-card" *ngIf="reportData.topClients && reportData.topClients.length > 0">
+      <div class="table-header">
+        <h2>Top Clients</h2>
+      </div>
+      <div class="table-container">
+        <table class="modern-table">
+          <thead>
+            <tr>
+              <th>Client Name</th>
+              <th>Total Orders</th>
+              <th>Total Spent</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let client of reportData.topClients">
+              <td class="font-medium">{{ client.name }}</td>
+              <td>{{ client.totalOrders }}</td>
+              <td class="text-primary font-bold">{{ client.totalSpent | currency }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Empty State (if no primitive data could be extracted) -->
+  <div class="empty-state" *ngIf="!isLoading && !errorMsg && statCards.length === 0">
+    <div class="empty-icon">
+      <i class="ti ti-report"></i>
+    </div>
+    <h3>No Data Available</h3>
+    <p>We couldn't find any summary statistics in the current report.</p>
+  </div>
+</div>

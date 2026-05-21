@@ -1,0 +1,75 @@
+<app-header></app-header>
+
+<div class="page fade-in">
+  <div class="left">
+    <div class="brand">E·SHOP <span>/ casual wear</span></div>
+    <div>
+      <div class="tagline">Dress for the<br /><em>moment.</em><br />Shop the <em>vibe.</em></div>
+      <div class="left-footer">© 2026 E-Shop. All rights reserved.</div>
+    </div>
+  </div>
+
+  <div class="right">
+    <h1 class="form-title">Welcome back</h1>
+    <p class="form-sub">Sign in to continue to your account</p>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+      <!-- Mobile Input Field -->
+      <div class="field">
+        <label for="mobile-input">Mobile number</label>
+        <input 
+          id="mobile-input" 
+          type="tel" 
+          formControlName="mobile" 
+          placeholder="01xxxxxxxxx" 
+          required 
+        />
+        <span 
+          class="error" 
+          *ngIf="loginForm.get('mobile')?.invalid && loginForm.get('mobile')?.touched"
+        >
+          <i class="bi bi-exclamation-circle-fill"></i> Mobile number is required.
+        </span>
+      </div>
+
+      <!-- Password Input Field -->
+      <div class="field">
+        <label for="password-input">Password</label>
+        <input 
+          id="password-input" 
+          type="password" 
+          formControlName="password" 
+          placeholder="••••••••" 
+          required 
+        />
+        <span 
+          class="error" 
+          *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+        >
+          <i class="bi bi-exclamation-circle-fill"></i> Password is required.
+        </span>
+      </div>
+
+      <!-- Submit Button -->
+      <button 
+        id="signin-btn" 
+        class="btn-login" 
+        type="submit" 
+        [disabled]="loginForm.invalid"
+      >
+        Sign in
+      </button>
+    </form>
+
+    <div class="divider">or</div>
+    <button 
+      id="register-redirect-btn" 
+      class="btn-register" 
+      routerLink="/signup"
+    >
+      Create an account
+    </button>
+  </div>
+</div>
+
+<app-footer></app-footer>

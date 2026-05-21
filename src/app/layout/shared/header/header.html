@@ -1,0 +1,53 @@
+<header class="main-header">
+  <div class="header-container">
+    <!-- Brand -->
+    <a class="brand" routerLink="/">
+      <div class="logo-box">
+        <i class="bi bi-bag-heart-fill"></i>
+      </div>
+      <span class="brand-name">E-Shop</span>
+    </a>
+
+    <!-- Navigation -->
+    <nav class="nav-links">
+      <a routerLink="/home" routerLinkActive="active">Home</a>
+      <a routerLink="/product" routerLinkActive="active">Shop</a>
+      <a routerLink="/dashboard" *ngIf="role === 'admin'">Dashboard</a>
+    </nav>
+
+    <!-- Actions -->
+    <div class="header-actions">
+      <!-- Search -->
+      <div class="search-bar">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Search products..." (keyup.enter)="onSearch($event)">
+      </div>
+
+      <!-- Icons -->
+      <div class="action-icons">
+        <a routerLink="/cart" class="icon-btn cart-btn">
+          <i class="bi bi-cart3"></i>
+          <span class="badge" *ngIf="cartCount > 0">{{ cartCount }}</span>
+        </a>
+
+        <!-- User -->
+        <div class="user-section" *ngIf="userName; else authButtons">
+          <a routerLink="/account" class="user-profile">
+            <div class="avatar">{{ userName.charAt(0) | uppercase }}</div>
+            <span class="user-name">{{ userName }}</span>
+          </a>
+          <button (click)="logout()" class="logout-minimal" title="Logout">
+            <i class="bi bi-box-arrow-right"></i>
+          </button>
+        </div>
+
+        <ng-template #authButtons>
+          <div class="auth-group">
+            <a routerLink="/login" class="btn-login">Login</a>
+            <a routerLink="/signup" class="btn-signup">Sign Up</a>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</header>

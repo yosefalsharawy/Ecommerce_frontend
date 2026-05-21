@@ -1,0 +1,141 @@
+<div class="account-container">
+  <!-- Sidebar -->
+  <aside class="account-sidebar">
+    <div class="user-profile-header">
+      <div class="avatar">
+        {{ user?.name?.charAt(0) || 'U' }}
+      </div>
+      <h2>{{ user?.name || 'User' }}</h2>
+      <span class="role-badge">{{ user?.role || 'Customer' }}</span>
+    </div>
+
+    <nav class="account-nav">
+      <button [class.active]="activeTab === 'profile'" (click)="setTab('profile')">
+        <i class="bi bi-person" aria-hidden="true"></i> My Profile
+      </button>
+      <button [class.active]="activeTab === 'orders'" (click)="setTab('orders')">
+        <i class="bi bi-box-seam" aria-hidden="true"></i> Order History
+      </button>
+      <button [class.active]="activeTab === 'testimonials'" (click)="setTab('testimonials')">
+        <i class="bi bi-chat-left-text" aria-hidden="true"></i> Leave a Review
+      </button>
+
+      <div class="nav-divider"></div>
+      <button class="logout-btn" (click)="logout()">
+        <i class="ti ti-logout" aria-hidden="true"></i> Log Out
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="account-content">
+    @if (activeTab === 'profile') {
+    <div class="content-section fade-in">
+      <div class="section-header">
+        <h1>Personal Information</h1>
+        <p>Manage your personal details and account settings here.</p>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <span class="info-label">Full Name</span>
+          <p class="info-value capitalize">{{ user?.name || 'Not provided' }}</p>
+        </div>
+        <div class="info-card">
+          <span class="info-label">Account ID</span>
+          <p class="info-value text-mono">{{ user?.id || 'N/A' }}</p>
+        </div>
+        <div class="info-card">
+          <span class="info-label">Role</span>
+          <p class="info-value capitalize">{{ user?.role || 'User' }}</p>
+        </div>
+        <div class="info-card">
+          <span class="info-label">Member Since</span>
+          <p class="info-value">{{ user?.iat ? (user!.iat * 1000 | date:'longDate') : 'Unknown' }}</p>
+        </div>
+      </div>
+    </div>
+    }
+
+    @if (activeTab === 'orders') {
+    <div class="content-section fade-in">
+      <div class="section-header">
+        <h1>Order History</h1>
+        <p>View your recent orders and their status.</p>
+      </div>
+
+      @if (orders && orders.length > 0) {
+      <div class="orders-list">
+        @for (order of orders; track order._id) {
+        <div class="order-card">
+          <div class="order-header">
+            <div class="order-info">
+              <span class="order-id">Order #{{ order._id }}</span>
+              <span class="order-date">{{ order.createdAt | date:'mediumDate' }}</span>
+            </div>
+            <span class="order-status badge-{{ order.status }}">{{ order.status }}</span>
+          </div>
+          <div class="order-body">
+            <div class="order-products">
+              @for (item of order.products; track item.product._id) {
+              <div class="order-product-item">
+                <span class="product-title">{{ item.quantity }}x {{ item.title }}</span>
+                <span class="product-price">EGP {{ item.price * item.quantity }}</span>
+              </div>
+              }
+            </div>
+
+            <div class="order-summary-footer">
+              <p class="order-total">Total: <strong>EGP {{ order.totalPrice }}</strong></p>
+              <div class="order-address">
+                <i class="ti ti-map-pin" aria-hidden="true"></i>
+                <span>{{ order.address?.label }}: {{ order.address?.addressText }}</span>
+              </div>
+            </div>
+
+            <div class="order-actions">
+              @if (order.status === 'pending' || order.status === 'preparing') {
+              <button class="btn-cancel" (click)="cancelOrder(order._id)">Cancel Order</button>
+              }
+
+              @if (order.status === 'received' && order.refund?.status !== 'pending' && order.refund?.status !==
+              'approved') {
+              <button class="btn-refund" (click)="requestRefund(order._id)">Request Refund</button>
+              }
+
+              @if (order.refund?.status === 'pending') {
+              <span class="refund-badge pending"><i class="ti ti-clock" aria-hidden="true"></i> Refund Pending</span>
+              }
+
+              @if (order.refund?.status === 'approved') {
+              <span class="refund-badge approved"><i class="ti ti-check" aria-hidden="true"></i> Refund Approved</span>
+              }
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+      } @else {
+      <div class="empty-state">
+        <i class="ti ti-box" aria-hidden="true"></i>
+        <h3>No orders yet</h3>
+        <p>Looks like you haven't made any purchases yet.</p>
+        <button class="btn-primary" routerLink="/product">Start Shopping</button>
+      </div>
+      }
+    </div>
+    }
+
+
+
+    @if (activeTab === 'testimonials') {
+    <div class="content-section fade-in">
+      <div class="section-header">
+        <h1>Share Your Experience</h1>
+        <p>Your feedback helps us improve and helps others make better choices.</p>
+      </div>
+      <app-testimonial-form></app-testimonial-form>
+    </div>
+    }
+  </main>
+</div>

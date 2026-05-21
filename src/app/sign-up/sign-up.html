@@ -1,0 +1,143 @@
+<app-header></app-header>
+
+<div class="page fade-in">
+  <!-- Left branding panel -->
+  <div class="left">
+    <div class="brand">E·SHOP <span>/ casual wear</span></div>
+    <div>
+      <div class="tagline">Join the<br /><em>community.</em><br />Shop the <em>vibe.</em></div>
+      <div class="left-footer">© 2026 E-Shop. All rights reserved.</div>
+    </div>
+  </div>
+
+  <!-- Right form panel -->
+  <div class="right">
+    <h1 class="form-title">Create your account</h1>
+    <p class="form-sub">Fill in the details below to get started</p>
+
+    <form [formGroup]="signUpForm" (ngSubmit)="onSubmit()">
+      <!-- Full Name -->
+      <div class="field">
+        <label for="name-input">Full Name</label>
+        <input 
+          id="name-input" 
+          type="text" 
+          formControlName="name" 
+          placeholder="John Doe" 
+          required 
+        />
+        <span 
+          class="error" 
+          *ngIf="signUpForm.get('name')?.invalid && signUpForm.get('name')?.touched"
+        >
+          <i class="bi bi-exclamation-circle-fill"></i> Name is required.
+        </span>
+      </div>
+
+      <!-- Mobile -->
+      <div class="field">
+        <label for="mobile-input">Mobile Number</label>
+        <input 
+          id="mobile-input" 
+          type="tel" 
+          formControlName="mobile" 
+          placeholder="01xxxxxxxxx" 
+          required 
+        />
+        <span 
+          class="error" 
+          *ngIf="signUpForm.get('mobile')?.invalid && signUpForm.get('mobile')?.touched"
+        >
+          <i class="bi bi-exclamation-circle-fill"></i> Mobile number is required.
+        </span>
+      </div>
+
+      <!-- Email (optional) -->
+      <div class="field">
+        <label for="email-input">Email <span class="optional">(optional)</span></label>
+        <input 
+          id="email-input" 
+          type="email" 
+          formControlName="email" 
+          placeholder="you@example.com" 
+        />
+        <span 
+          class="error" 
+          *ngIf="signUpForm.get('email')?.invalid && signUpForm.get('email')?.touched"
+        >
+          <i class="bi bi-exclamation-circle-fill"></i> Please enter a valid email address.
+        </span>
+      </div>
+
+      <!-- Password -->
+      <div class="field">
+        <label for="password-input">Password</label>
+        <input 
+          id="password-input" 
+          type="password" 
+          formControlName="password" 
+          placeholder="••••••••" 
+          required 
+        />
+        <span 
+          class="error" 
+          *ngIf="signUpForm.get('password')?.invalid && signUpForm.get('password')?.touched"
+        >
+          <i class="bi bi-exclamation-circle-fill"></i> Password must be at least 6 characters.
+        </span>
+      </div>
+
+      <!-- Gender Selector -->
+      <div class="field">
+        <label>Gender</label>
+        <div class="gender-group">
+          <label class="gender-option" id="gender-male-label">
+            <input 
+              id="gender-male-radio"
+              type="radio" 
+              formControlName="gender" 
+              value="male" 
+            />
+            <span>Male</span>
+          </label>
+          <label class="gender-option" id="gender-female-label">
+            <input 
+              id="gender-female-radio"
+              type="radio" 
+              formControlName="gender" 
+              value="female" 
+            />
+            <span>Female</span>
+          </label>
+        </div>
+        <span 
+          class="error" 
+          *ngIf="signUpForm.get('gender')?.invalid && signUpForm.get('gender')?.touched"
+        >
+          <i class="bi bi-exclamation-circle-fill"></i> Please select your gender.
+        </span>
+      </div>
+
+      <!-- Submit Button -->
+      <button 
+        id="signup-btn" 
+        class="btn-submit" 
+        type="submit" 
+        [disabled]="signUpForm.invalid"
+      >
+        Create Account
+      </button>
+    </form>
+
+    <div class="divider">or</div>
+    <button 
+      id="login-redirect-btn" 
+      class="btn-login" 
+      routerLink="/login"
+    >
+      Sign in instead
+    </button>
+  </div>
+</div>
+
+<app-footer></app-footer>

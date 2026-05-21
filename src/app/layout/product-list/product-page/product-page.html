@@ -1,0 +1,133 @@
+<div class="product-page-wrapper">
+  <!-- Glowing Background Blobs -->
+  <div class="product-glow-blob blob-1"></div>
+  <div class="product-glow-blob blob-2"></div>
+
+  <div class="product-page-container" *ngIf="product">
+    <!-- Breadcrumb Bar -->
+    <nav class="breadcrumb-bar glass-card">
+      <a routerLink="/home" class="breadcrumb-link"><i class="bi bi-house-door-fill"></i> Home</a>
+      <i class="bi bi-chevron-right separator"></i>
+      <a routerLink="/product" class="breadcrumb-link">Products</a>
+      <i class="bi bi-chevron-right separator"></i>
+      <span class="breadcrumb-current">{{ product.name }}</span>
+    </nav>
+
+    <div class="product-main-grid">
+      <!-- Image Section -->
+      <div class="product-image-section">
+        <div class="main-image hover-magnify">
+          <div class="image-radial-light"></div>
+          <img [src]="staticURL + product.imgURL" [alt]="product.name">
+        </div>
+      </div>
+
+      <!-- Info Section -->
+      <div class="product-info-section">
+        <div class="badge-row">
+          <span class="category-badge">{{ product.category?.name }}</span>
+          <span class="status-badge" [class.in-stock]="product.stock > 0">
+            <i class="bi" [class.bi-check-circle-fill]="product.stock > 0" [class.bi-x-circle-fill]="product.stock === 0"></i>
+            {{ product.stock > 0 ? (product.stock + ' Units In Stock') : 'Out of Stock' }}
+          </span>
+        </div>
+
+        <h1 class="product-title">{{ product.name }}</h1>
+        <p class="sku-number">SKU: #{{ product._id | slice:-8 | uppercase }}</p>
+
+        <div class="price-container">
+          <span class="price-tag">EGP {{ product.price }}</span>
+          <span class="price-tax">VAT included</span>
+        </div>
+
+        <!-- Quantity Selector -->
+        <div class="quantity-section" *ngIf="product.stock > 0">
+          <label class="quantity-label">Quantity</label>
+          <div class="quantity-picker">
+            <button class="qty-btn" (click)="decrementQty()" [disabled]="quantity <= 1">
+              <i class="bi bi-dash"></i>
+            </button>
+            <span class="qty-number">{{ quantity }}</span>
+            <button class="qty-btn" (click)="incrementQty()" [disabled]="quantity >= product.stock">
+              <i class="bi bi-plus"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Actions Row -->
+        <div class="actions-row">
+          <button class="btn-add-cart glow-on-hover" (click)="addToCart()" [disabled]="product.stock === 0">
+            <i class="bi bi-bag-plus"></i> Add to Cart
+          </button>
+        </div>
+
+        <!-- Interactive Details Tabs -->
+        <div class="details-tabs-container">
+          <div class="tabs-header">
+            <button class="tab-trigger" [class.active]="selectedTab === 'desc'" (click)="selectTab('desc')">Description</button>
+            <button class="tab-trigger" [class.active]="selectedTab === 'ship'" (click)="selectTab('ship')">Shipping & Delivery</button>
+            <button class="tab-trigger" [class.active]="selectedTab === 'returns'" (click)="selectTab('returns')">Returns & Support</button>
+          </div>
+          <div class="tabs-content">
+            <div class="tab-pane fade-in" *ngIf="selectedTab === 'desc'">
+              <p>{{ product.description }}</p>
+            </div>
+            <div class="tab-pane fade-in" *ngIf="selectedTab === 'ship'">
+              <p>Enjoy free standard delivery on orders above EGP 1000. For orders below this threshold, a standard delivery fee applies. Standard delivery time is 2-4 business days.</p>
+            </div>
+            <div class="tab-pane fade-in" *ngIf="selectedTab === 'returns'">
+              <p>We offer a hassle-free 30-day return policy. If you are not completely satisfied with your purchase, you can return it within 30 days for a full refund or exchange. Contact our 24/7 customer support for assistance.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Benefits Grid -->
+        <div class="product-benefits">
+          <div class="benefit-card">
+            <div class="benefit-icon"><i class="bi bi-truck"></i></div>
+            <div class="benefit-text">
+              <strong>Free Delivery</strong>
+              <span>On orders over EGP 1000</span>
+            </div>
+          </div>
+          <div class="benefit-card">
+            <div class="benefit-icon"><i class="bi bi-arrow-counterclockwise"></i></div>
+            <div class="benefit-text">
+              <strong>Easy Returns</strong>
+              <span>30 days return policy</span>
+            </div>
+          </div>
+          <div class="benefit-card">
+            <div class="benefit-icon"><i class="bi bi-shield-check"></i></div>
+            <div class="benefit-text">
+              <strong>Secure Payment</strong>
+              <span>100% certified checkout</span>
+            </div>
+          </div>
+          <div class="benefit-card">
+            <div class="benefit-icon"><i class="bi bi-headset"></i></div>
+            <div class="benefit-text">
+              <strong>24/7 Support</strong>
+              <span>Dedicated assistance</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loader-container">
+    <div class="loader-spinner"></div>
+    <p class="loader-text">Curating your experience...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="!product && !isLoading" class="error-container glass-card">
+    <i class="bi bi-exclamation-triangle-fill error-icon"></i>
+    <h2>Product Not Found</h2>
+    <p>The product you are looking for doesn't exist or may have been archived.</p>
+    <button routerLink="/product" class="btn btn-primary">Back to Products</button>
+  </div>
+</div>

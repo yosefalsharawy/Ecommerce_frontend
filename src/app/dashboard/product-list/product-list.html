@@ -1,0 +1,241 @@
+<div class="dashboard-product-container">
+  <div class="header-actions">
+    <div>
+      <h1>Product Management</h1>
+      <p>Manage your inventory, prices, and stock levels.</p>
+    </div>
+    <button class="btn btn-primary" (click)="openProductModal()" *ngIf="activeTab === 'active'">
+      <i class="bi bi-plus-lg"></i> Add Product
+    </button>
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="tabs-container">
+    <button
+      class="tab-btn"
+      [class.active]="activeTab === 'active'"
+      (click)="switchTab('active')"
+    >
+      <i class="bi bi-box-seam"></i>
+      Active Products
+      <span class="tab-count" *ngIf="paginationData.totalResults">{{ paginationData.totalResults }}</span>
+    </button>
+    <button
+      class="tab-btn"
+      [class.active]="activeTab === 'deleted'"
+      (click)="switchTab('deleted')"
+    >
+      <i class="bi bi-trash3"></i>
+      Deleted
+      <span class="tab-count deleted-count" *ngIf="deletedPaginationData.totalResults">{{ deletedPaginationData.totalResults }}</span>
+    </button>
+  </div>
+
+  <!-- Active Products Tab -->
+  <div class="tab-content" *ngIf="activeTab === 'active'">
+    <div class="products-grid">
+      <app-product-details
+        *ngFor="let product of products"
+        [product]="product"
+        [isDeleted]="false"
+        (edit)="openProductModal($event)"
+        (delete)="onDeleteProduct($event)"
+      >
+      </app-product-details>
+    </div>
+
+    <div *ngIf="products?.length === 0 && !isLoading" class="empty-state">
+      <i class="bi bi-box-seam"></i>
+      <h3>No Products Found</h3>
+      <p>Your inventory is empty. Click "Add Product" to get started.</p>
+    </div>
+
+    <div *ngIf="isLoading" class="loader-container">
+      <div class="loader"></div>
+    </div>
+
+    <!-- Pagination -->
+    <div
+      class="pagination-section"
+      *ngIf="paginationData.totalPages && paginationData.totalPages > 1"
+    >
+      <div class="pagination-info">
+        Page {{ paginationData.page }} of {{ paginationData.totalPages }} (Total
+        {{ paginationData.totalResults }} products)
+      </div>
+      <div class="pagination-controls">
+        <button
+          class="btn btn-outline"
+          [disabled]="paginationData.page === 1"
+          (click)="onPageChange(paginationData.page! - 1)"
+        >
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <button
+          class="btn btn-outline"
+          [disabled]="paginationData.page === paginationData.totalPages"
+          (click)="onPageChange(paginationData.page! + 1)"
+        >
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deleted Products Tab -->
+  <div class="tab-content" *ngIf="activeTab === 'deleted'">
+    <div class="deleted-tab-header">
+      <div class="deleted-info">
+        <i class="bi bi-info-circle"></i>
+        <span>Deleted products are soft-deleted. You can restore them anytime.</span>
+      </div>
+    </div>
+
+    <div class="products-grid">
+      <app-product-details
+        *ngFor="let product of deletedProducts"
+        [product]="product"
+        [isDeleted]="true"
+        (restore)="onRestoreProduct($event)"
+      >
+      </app-product-details>
+    </div>
+
+    <div *ngIf="deletedProducts.length === 0 && !isDeletedLoading" class="empty-state">
+      <i class="bi bi-trash3"></i>
+      <h3>No Deleted Products</h3>
+      <p>Products you delete will appear here and can be restored.</p>
+    </div>
+
+    <div *ngIf="isDeletedLoading" class="loader-container">
+      <div class="loader"></div>
+    </div>
+
+    <!-- Deleted Pagination -->
+    <div
+      class="pagination-section"
+      *ngIf="deletedPaginationData.totalPages && deletedPaginationData.totalPages > 1"
+    >
+      <div class="pagination-info">
+        Page {{ deletedPaginationData.page }} of {{ deletedPaginationData.totalPages }} (Total
+        {{ deletedPaginationData.totalResults }} products)
+      </div>
+      <div class="pagination-controls">
+        <button
+          class="btn btn-outline"
+          [disabled]="deletedPaginationData.page === 1"
+          (click)="onDeletedPageChange(deletedPaginationData.page! - 1)"
+        >
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <button
+          class="btn btn-outline"
+          [disabled]="deletedPaginationData.page === deletedPaginationData.totalPages"
+          (click)="onDeletedPageChange(deletedPaginationData.page! + 1)"
+        >
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Product Modal -->
+<div class="modal-backdrop" *ngIf="showProductModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>{{ editingProductId ? 'Edit Product' : 'Add New Product' }}</h3>
+      <button class="close-btn" (click)="closeProductModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <form [formGroup]="productForm" (ngSubmit)="submitProduct()" class="modal-body">
+      <div class="form-group">
+        <label>Product Name</label>
+        <input
+          type="text"
+          formControlName="name"
+          class="form-control"
+          placeholder="Enter product name"
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea
+          formControlName="description"
+          class="form-control"
+          rows="3"
+          placeholder="Enter description"
+        ></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Price (EGP)</label>
+          <input type="number" formControlName="price" class="form-control" min="0" />
+        </div>
+        <div class="form-group">
+          <label>Stock Quantity</label>
+          <input type="number" formControlName="stock" class="form-control" min="0" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Category</label>
+          <select formControlName="category" class="form-control">
+            <option value="">Select Category</option>
+            <option *ngFor="let cat of categories" [value]="cat._id">{{ cat.name }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Sub Category</label>
+          <select formControlName="subCategory" class="form-control">
+            <option value="">
+              {{
+                productForm.get('category')?.value
+                  ? 'Select Sub Category'
+                  : 'Select a Category First'
+              }}
+            </option>
+            <option *ngFor="let sub of filteredSubCategories" [value]="sub._id">
+              {{ sub.name }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="isActive" />
+            <span>Active Product</span>
+          </label>
+        </div>
+        <div class="form-group checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="isSeasonal" />
+            <span>Seasonal Product</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Product Image</label>
+        <input
+          type="file"
+          (change)="onFileSelect($event)"
+          class="form-control file-input"
+          accept="image/*"
+        />
+        <small *ngIf="editingProductId" class="help-text">Leave empty to keep current image.</small>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" (click)="closeProductModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="productForm.invalid">
+          {{ editingProductId ? 'Update' : 'Save' }} Product
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,199 @@
+<div class="home-wrapper fade-in">
+  <!-- Premium Ambient Floating Blobs -->
+  <div class="ambient-glow blob-1"></div>
+  <div class="ambient-glow blob-2"></div>
+  <div class="ambient-glow blob-3"></div>
+  
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <span class="badge">New Collection 2026</span>
+      <h1>Elevate Your Style <br> with <span class="text-gradient">E-Shop</span></h1>
+      <p>Discover the perfect blend of comfort and modern aesthetics in our latest casual wear collection.</p>
+      <div class="hero-actions">
+        <a 
+          id="hero-shop-btn" 
+          routerLink="/product" 
+          class="btn btn-primary"
+        >
+          Shop Now <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+    <div class="hero-image">
+      <div class="hero-image-container hover-lift">
+        <img 
+          src="/hero_fashion_banner.png" 
+          alt="E-Shop Premium Casual Wear" 
+          id="hero-img-main"
+        />
+        <div class="hero-floating-card glass-card">
+          <div class="icon-box">
+            <i class="bi bi-patch-check-fill"></i>
+          </div>
+          <div>
+            <h4>100% Premium</h4>
+            <p>Curated Casual Wear</p>
+          </div>
+        </div>
+      </div>
+      <div class="hero-bg-blob"></div>
+    </div>
+  </section>
+
+  <!-- Best Sellers Slider -->
+  <section class="section-container best-sellers-section">
+    <div class="section-header">
+      <div>
+        <span class="section-tag">Trending Now</span>
+        <h2>Best Sellers</h2>
+        <p>Our most loved pieces by customers like you.</p>
+      </div>
+      <div class="slider-controls">
+        <button 
+          id="best-seller-prev-btn" 
+          (click)="scrollLeft('best-seller-slider')" 
+          class="ctrl-btn"
+          aria-label="Previous Best Seller"
+        >
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <button 
+          id="best-seller-next-btn" 
+          (click)="scrollRight('best-seller-slider')" 
+          class="ctrl-btn"
+          aria-label="Next Best Seller"
+        >
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="product-slider" id="best-seller-slider">
+      <div class="product-card" *ngFor="let product of bestSellers" [routerLink]="['/product', product.slug]">
+        <div class="image-wrapper">
+          <img [src]="staticURL + product.imgURL" [alt]="product.name">
+          <div class="seasonal-badge" *ngIf="product.isSeasonal">Seasonal</div>
+          <div class="card-overlay">
+            <button class="btn-view">View Details</button>
+          </div>
+        </div>
+        <div class="card-info">
+          <h3>{{ product.name }}</h3>
+          <p class="category">{{ product.category?.name }}</p>
+          <div class="price-row">
+            <span class="price">EGP {{ product.price }}</span>
+            <button class="btn-add-cart" (click)="$event.stopPropagation(); addToCart(product)"><i class="bi bi-bag-plus"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seasonal Collection -->
+  <section class="section-container seasonal-section" *ngIf="seasonalProducts && seasonalProducts.length > 0">
+    <div class="section-header">
+      <div>
+        <span class="section-tag">Featured Pieces</span>
+        <h2>Our Collection</h2>
+        <p>Handpicked contemporary designs for your signature wardrobe.</p>
+      </div>
+      <a routerLink="/product" [queryParams]="{isSeasonal: true}" class="view-all">View All <i class="bi bi-arrow-right"></i></a>
+    </div>
+
+    <div class="seasonal-grid">
+      <div class="seasonal-item" *ngFor="let product of seasonalProducts.slice(0, 3)" [routerLink]="['/product', product.slug]">
+        <div class="seasonal-img-wrapper">
+          <img [src]="staticURL + product.imgURL" [alt]="product.name">
+          <div class="seasonal-overlay">
+            <span class="seasonal-tag">Featured</span>
+            <h3>{{ product.name }}</h3>
+            <span class="seasonal-price">EGP {{ product.price }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trending Section -->
+  <section class="trending-section">
+    <!-- Inner ambient glow -->
+    <div class="ambient-glow inner-glow"></div>
+    <div class="container relative-z">
+      <div class="row align-items-center">
+        <div class="col-lg-6">
+          <div class="trending-promo">
+            <h2>Trending This Week</h2>
+            <p>Catch up with the latest fashion trends. Quality materials meeting contemporary designs.</p>
+            <div class="promo-grid">
+              <div class="promo-item">
+                <i class="bi bi-truck"></i>
+                <span>Fast Delivery</span>
+              </div>
+              <div class="promo-item">
+                <i class="bi bi-shield-check"></i>
+                <span>Secure Payment</span>
+              </div>
+            </div>
+            <a routerLink="/product" class="btn btn-dark">View All Trending</a>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="product-grid-mini">
+            <div class="mini-card" *ngFor="let product of trendingProducts.slice(0,4)"
+              [routerLink]="['/product', product.slug]">
+              <img [src]="staticURL + product.imgURL" [alt]="product.name">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section class="testimonial-section section-container">
+    <div class="section-header text-center-mobile">
+      <div class="w-100 text-center">
+        <span class="section-tag center">Community Feedback</span>
+        <h2>What Our Customers Say</h2>
+        <p>Real experiences from our community members.</p>
+      </div>
+    </div>
+
+    <div class="testimonial-slider" id="testimonial-slider">
+      <div class="testimonial-card" *ngFor="let item of testimonials">
+        <div class="quote-icon"><i class="bi bi-quote"></i></div>
+        <div class="rating">
+          <i class="bi bi-star-fill" *ngFor="let s of getStars(item.stars)"></i>
+        </div>
+        <p class="comment">"{{ item.comment }}"</p>
+        <div class="user-meta">
+          <div class="avatar">{{ item.user.name.charAt(0) | uppercase }}</div>
+          <div class="info">
+            <h4>{{ item.user.name }}</h4>
+            <span>Verified Customer</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slider-controls center mt-4">
+      <button 
+        id="testimonial-prev-btn" 
+        (click)="scrollLeft('testimonial-slider')" 
+        class="ctrl-btn"
+        aria-label="Previous Testimonial"
+      >
+        <i class="bi bi-chevron-left"></i>
+      </button>
+      <button 
+        id="testimonial-next-btn" 
+        (click)="scrollRight('testimonial-slider')" 
+        class="ctrl-btn"
+        aria-label="Next Testimonial"
+      >
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  </section>
+</div>

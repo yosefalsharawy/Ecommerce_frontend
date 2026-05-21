@@ -1,0 +1,32 @@
+<div class="product-card" [routerLink]="'/product/' + myProduct.slug">
+  <div class="image-container">
+    <img [src]="staticURL + myProduct.imgURL" [alt]="myProduct.name">
+    <div class="badge-status" [class.out]="myProduct.stock === 0">
+      {{ myProduct.stock > 0 ? myProduct.stock + ' in stock' : 'Out of Stock' }}
+    </div>
+    <div class="badge-status seasonal" *ngIf="myProduct.isSeasonal">Seasonal</div>
+    <div class="card-actions">
+      <button class="action-btn" (click)="$event.stopPropagation(); onAddToCart()" [disabled]="myProduct.stock === 0"
+        title="Add to Cart">
+        <i class="bi bi-bag-plus"></i>
+      </button>
+      <button class="action-btn" [routerLink]="'/product/' + myProduct.slug" title="View Product">
+        <i class="bi bi-eye"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="card-content">
+    <span class="category">{{ myProduct.category.name }}</span>
+    <h3 class="title">{{ myProduct.name }}</h3>
+    <p class="description">{{ myProduct.description | slice:0:60 }}{{ myProduct.description.length > 60 ? '...' : '' }}
+    </p>
+
+    <div class="card-footer">
+      <span class="price">EGP {{ myProduct.price }}</span>
+      <div class="stock-info" [class.low]="myProduct.stock < 5 && myProduct.stock > 0">
+        {{ myProduct.stock > 0 ? myProduct.stock + ' in stock' : 'Unavailable' }}
+      </div>
+    </div>
+  </div>
+</div>

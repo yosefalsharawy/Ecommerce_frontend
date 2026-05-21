@@ -1,0 +1,93 @@
+<div class="checkout-container">
+  @if (orderPlaced) {
+    <div class="success-state fade-in">
+      <div class="success-icon">
+        <i class="ti ti-check" aria-hidden="true"></i>
+      </div>
+      <h2>Order Placed Successfully!</h2>
+      <p>Thank you for your purchase. We are redirecting you to your account...</p>
+      <button class="btn-primary" routerLink="/account">Go to Account now</button>
+    </div>
+  } @else {
+    <div class="checkout-header">
+      <h1>Secure Checkout</h1>
+      <p>Complete your purchase by providing your shipping and payment details.</p>
+    </div>
+
+    <div class="checkout-grid">
+      <div class="checkout-form-section">
+        <form [formGroup]="checkoutForm" (ngSubmit)="onSubmit()">
+          
+          <!-- Shipping Information -->
+          <div class="form-card">
+            <h3><i class="ti ti-map-pin" aria-hidden="true"></i> Shipping Information</h3>
+            
+            <div class="form-group">
+              <label>Full Address</label>
+              <textarea formControlName="address" rows="3" placeholder="Enter your detailed delivery address"></textarea>
+              @if (f['address'].touched && f['address'].invalid) {
+                <span class="error-msg">Please enter a valid address (min 10 characters).</span>
+              }
+            </div>
+
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="text" formControlName="phone" placeholder="e.g. 01012345678" />
+              @if (f['phone'].touched && f['phone'].invalid) {
+                <span class="error-msg">Please enter a valid Egyptian phone number.</span>
+              }
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit" [disabled]="isSubmitting || !cart?.data?.items?.length">
+            @if (isSubmitting) {
+              <span class="spinner"></span> Processing...
+            } @else {
+              Place Order - EGP {{ getTotal() }}
+            }
+          </button>
+        </form>
+      </div>
+
+      <!-- Order Summary Sidebar -->
+      <aside class="checkout-summary">
+        <div class="summary-card">
+          <h3>Order Summary</h3>
+          <span class="item-count">{{ cart?.data?.items?.length || 0 }} Items</span>
+
+          <div class="summary-items">
+            @for (item of cart?.data?.items; track item.product._id) {
+              <div class="summary-item">
+                <div class="item-img">
+                  <img [src]="staticURL + item.product.imgURL" [alt]="item.product.name" />
+                </div>
+                <div class="item-details">
+                  <p class="item-name">{{ item.product.name }}</p>
+                  <p class="item-qty">Qty: {{ item.quantity }}</p>
+                </div>
+                <div class="item-price">
+                  EGP {{ item.price * item.quantity }}
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="summary-totals">
+            <div class="total-row">
+              <span>Subtotal</span>
+              <span>EGP {{ getTotal() }}</span>
+            </div>
+            <div class="total-row">
+              <span>Shipping</span>
+              <span class="free">Free</span>
+            </div>
+            <div class="total-row grand-total">
+              <span>Total to Pay</span>
+              <span>EGP {{ getTotal() }}</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  }
+</div>

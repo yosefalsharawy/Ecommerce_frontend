@@ -1,0 +1,65 @@
+<div class="testimonial-form-card">
+  <h3>Share Your Experience</h3>
+  <p>We'd love to hear your feedback about our services.</p>
+
+  <div *ngIf="isLoading" class="loading-spinner">
+    <div class="spinner"></div>
+    <p>Checking your review status...</p>
+  </div>
+
+  <ng-container *ngIf="!isLoading">
+    <!-- If user hasn't reviewed yet -->
+    <form [formGroup]="testimonialForm" (ngSubmit)="submit()" *ngIf="!myReview && !successMsg">
+      <div class="rating-input">
+        <label>Rate Us</label>
+        <div class="stars">
+          <i class="bi" 
+             *ngFor="let i of [1,2,3,4,5]" 
+             [class.bi-star-fill]="testimonialForm.value.stars >= i"
+             [class.bi-star]="testimonialForm.value.stars < i"
+             (click)="setStars(i)">
+          </i>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Your Review</label>
+        <textarea formControlName="comment" placeholder="Tell us what you liked..." rows="4"></textarea>
+        <small *ngIf="testimonialForm.get('comment')?.touched && testimonialForm.get('comment')?.invalid" class="error">
+          Please write at least 10 characters.
+        </small>
+      </div>
+
+      <button type="submit" class="btn-submit" [disabled]="testimonialForm.invalid || isSubmitting">
+        {{ isSubmitting ? 'Sending...' : 'Post Review' }}
+      </button>
+    </form>
+
+    <!-- Success message after submission -->
+    <div class="success-message" *ngIf="successMsg">
+      <i class="bi bi-check-circle-fill"></i>
+      <p>{{ successMsg }}</p>
+    </div>
+
+    <!-- If user already has a review -->
+    <div class="user-review-display" *ngIf="myReview">
+      <div class="review-status-banner" [ngClass]="myReview.status">
+        <i class="bi" 
+           [class.bi-clock-fill]="myReview.status === 'pending'"
+           [class.bi-check-circle-fill]="myReview.status === 'approved'"
+           [class.bi-x-circle-fill]="myReview.status === 'refused'">
+        </i>
+        <span>Review Status: <strong>{{ myReview.status | titlecase }}</strong></span>
+      </div>
+
+      <div class="review-details">
+        <div class="stars">
+          <i class="bi bi-star-fill" *ngFor="let i of [1,2,3,4,5].slice(0, myReview.stars)"></i>
+          <i class="bi bi-star" *ngFor="let i of [1,2,3,4,5].slice(myReview.stars)"></i>
+        </div>
+        <p class="review-comment">"{{ myReview.comment }}"</p>
+        <span class="review-date">Submitted on {{ myReview.createdAt | date:'mediumDate' }}</span>
+      </div>
+    </div>
+  </ng-container>
+</div>

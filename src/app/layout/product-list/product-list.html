@@ -1,0 +1,103 @@
+<div class="shop-wrapper">
+  <!-- Shop Sidebar -->
+  <aside class="shop-sidebar">
+    <div class="sidebar-section">
+      <h3>Search</h3>
+      <div class="search-input">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Find product..." [value]="currentFilters.keyword || ''"
+          (keyup.enter)="onSearch($event)">
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>Categories</h3>
+      <div class="filter-list">
+        <label class="filter-item">
+          <input type="radio" name="category" [checked]="!currentFilters.category" (change)="onFilterChange('category', null)">
+          <span>All Categories</span>
+        </label>
+        @for (cat of categories; track cat._id) {
+          <label class="filter-item">
+            <input type="radio" name="category" [checked]="currentFilters.category === cat._id"
+              (change)="onFilterChange('category', cat._id)">
+            <span>{{ cat.name }}</span>
+          </label>
+        }
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>Price Range</h3>
+      <div class="price-filters">
+        <button class="price-btn" (click)="onFilterChange('price[lte]', 500)">Under EGP 500</button>
+        <button class="price-btn" (click)="onFilterChange('price[gt]', 1000)">Above EGP 1000</button>
+        <button class="price-btn clear" *ngIf="currentFilters['price[lte]'] || currentFilters['price[gt]']" 
+          (click)="clearPriceFilters()">
+          Clear Price Filter
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar-section" *ngIf="currentFilters.keyword || currentFilters.category">
+      <button class="btn-clear-all" (click)="clearAllFilters()">
+        <i class="bi bi-x-circle"></i> Clear All Filters
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Shop Content -->
+  <main class="shop-main">
+    <div class="shop-header-flex">
+      <div class="results-info">
+        <h1>Our Collection</h1>
+        <p *ngIf="paginationData.totalResults">Showing {{ myProducts.length }} of {{ paginationData.totalResults }} results</p>
+      </div>
+      
+      <div class="sort-dropdown">
+        <select #sortSelect (change)="onFilterChange('sort', sortSelect.value)">
+          <option value="-createdAt">Newest First</option>
+          <option value="price">Price: Low to High</option>
+          <option value="-price">Price: High to Low</option>
+          <option value="name">Name: A-Z</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="shop-loader">
+      <div class="spinner"></div>
+      <p>Loading products...</p>
+    </div>
+
+    <div class="products-grid" [class.loading]="isLoading" *ngIf="!isLoading">
+      @for (product of myProducts; track product._id) {
+        <app-product-details
+          [myProduct]="product"
+          (addToCart)="addToCart($event)"
+        ></app-product-details>
+      }
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!isLoading && (!myProducts || myProducts.length === 0)" class="empty-shop">
+      <i class="bi bi-search"></i>
+      <h2>No products found</h2>
+      <p>Try adjusting your search or filters to find what you're looking for.</p>
+      <button class="btn-primary" (click)="clearAllFilters()">Clear All Filters</button>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container" *ngIf="!isLoading && paginationData.totalPages && paginationData.totalPages > 1">
+      <button class="page-btn" [disabled]="paginationData.page === 1" (click)="onPageChange(paginationData.page! - 1)">
+        <i class="bi bi-chevron-left"></i>
+      </button>
+      
+      <span class="page-info">Page {{ paginationData.page }} of {{ paginationData.totalPages }}</span>
+
+      <button class="page-btn" [disabled]="paginationData.page === paginationData.totalPages" (click)="onPageChange(paginationData.page! + 1)">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  </main>
+</div>
